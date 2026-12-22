@@ -1,0 +1,32 @@
+# Retrieval only:            docker compose up --build
+# With local generation:     docker compose --profile ollama up --build -d
+#                            docker compose exec ollama ollama pull llama3.2
+#                            HR_ASSISTANT_OLLAMA_MODEL=llama3.2 docker compose --profile ollama up -d
+services:
+  app:
+    build: .
+    image: hr-knowledge-assistant:local
+    ports:
+      - "8000:8000"
+    environment:
+      HR_ASSISTANT_LOG_LEVEL: ${HR_ASSISTANT_LOG_LEVEL:-INFO}
+      HR_ASSISTANT_OLLAMA_MODEL: ${HR_ASSISTANT_OLLAMA_MODEL:-}
+      HR_ASSISTANT_OLLAMA_URL: http://ollama:11434
+      HR_ASSISTANT_OLLAMA_TIMEOUT: ${HR_ASSISTANT_OLLAMA_TIMEOUT:-120}
+    # To index your own documents instead of the bundled samples:
+    #   volumes:
+    #     - ./private_policies:/policies:ro
+    #   and set HR_ASSISTANT_POLICY_DIR: /policies
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  ollama-data:

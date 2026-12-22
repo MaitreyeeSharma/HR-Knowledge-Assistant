@@ -1,5 +1,30 @@
+# Environments and secrets
 .venv/
-__pycache__/
-*.pyc
+venv/
 .env
+.env.*
+
+# Python artefacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Tool caches and reports
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Real policy documents must never be committed
 private_policies/

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>HR Knowledge Assistant</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <strong>Knowledge Assistant</strong>
+      <a href="/docs">API reference</a>
+    </header>
+
+    <main>
+      <h1>Policy search &amp; evidence</h1>
+      <p class="sub">
+        Search fictional HR policies. Inspect sources, then assess retrieval quality with the
+        built-in benchmark.
+      </p>
+
+      <div class="layout">
+        <div>
+          <section class="card">
+            <h2>Ask a policy question</h2>
+            <form id="ask-form">
+              <label for="question">Question</label>
+              <textarea id="question" required maxlength="1500">How many days of annual leave accrue?</textarea>
+
+              <div class="row">
+                <div>
+                  <label for="document">Document filter</label>
+                  <select id="document">
+                    <option value="">All policies</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="limit">Maximum sources</label>
+                  <input id="limit" type="number" min="1" max="10" value="3">
+                </div>
+              </div>
+
+              <p><button id="submit" type="submit">Retrieve evidence</button></p>
+            </form>
+            <div id="status" role="status" class="small"></div>
+          </section>
+
+          <section class="card">
+            <h2>Answer</h2>
+            <div id="answer" aria-live="polite">
+              Submit a question to retrieve relevant policy excerpts.
+            </div>
+          </section>
+        </div>
+
+        <div>
+          <section class="card">
+            <h2>Source evidence</h2>
+            <div id="sources" class="small">Sources and page references appear here.</div>
+          </section>
+
+          <section class="card">
+            <h2>Retrieval benchmark</h2>
+            <p class="small">A small labeled synthetic corpus, not production accuracy.</p>
+            <button id="benchmark" type="button" class="secondary">Run benchmark</button>
+            <div id="metrics"></div>
+            <div id="cases"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
