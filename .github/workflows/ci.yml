@@ -64,7 +64,7 @@ jobs:
       - name: Run tests with coverage gate
         run: >-
           pytest
-          --cov=hr_assistant
+          --cov
           --cov-report=term-missing
           --cov-report=xml
       - if: matrix.python-version == '3.12'

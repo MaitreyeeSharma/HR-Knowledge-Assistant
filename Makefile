@@ -23,7 +23,7 @@ typecheck: ## Run mypy in strict mode
 	mypy
 
 test: ## Run the test suite with the coverage gate
-	pytest --cov=hr_assistant --cov-report=term-missing
+	pytest --cov --cov-report=term-missing
 
 eval: ## Run the retrieval benchmark
 	hr-assistant-eval

@@ -84,7 +84,7 @@ testpaths = ["tests"]
 addopts = "-ra --strict-markers"
 
 [tool.coverage.run]
-source = ["hr_assistant"]
+source = ["src/hr_assistant"]
 branch = true
 
 [tool.coverage.report]
