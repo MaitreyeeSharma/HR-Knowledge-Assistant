@@ -6,6 +6,10 @@ A FastAPI policy search and question-answering application with source-level evi
 ## Problem and approach
 HR policy questions need traceable answers, not unsupported generated text. The default mode retrieves matching passages and exposes document names, page references and scores. Weak queries abstain. Optional semantic retrieval and local generation are separated from the deterministic baseline.
 
+## Application preview
+
+![Running application preview on fictional demonstration data](docs/dashboard.png)
+
 ## Product capabilities
 - Browser interface: question entry, document filtering, source count, answer, passage score, page references and latency.
 - PDF/Markdown/text ingest with overlapping chunks.
