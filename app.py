@@ -55,3 +55,16 @@ def ask(payload: Question, request: Request):
         raise HTTPException(422, str(exc)) from exc
     except httpx.HTTPError as exc:
         raise HTTPException(503, "Local generation service is unavailable") from exc
+
+from fastapi.responses import HTMLResponse
+from hr_assistant.evaluation import evaluate
+
+@app.get("/",response_class=HTMLResponse,include_in_schema=False)
+def interface():
+    return (Path(__file__).parent / "web" / "index.html").read_text(encoding="utf-8")
+
+@app.get("/evaluation")
+def evaluation(request:Request):
+    if os.environ.get("POLICY_DIR"):
+        raise HTTPException(400,"Benchmark is only defined for the fictional built-in corpus.")
+    return evaluate(request.app.state.assistant.retriever)

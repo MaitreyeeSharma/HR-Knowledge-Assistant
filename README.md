@@ -1,57 +1,68 @@
-# HR Knowledge Assistant
+# HR Knowledge Assistant | Evidence-grounded retrieval
+![CI](https://github.com/MaitreyeeSharma/RagModel/actions/workflows/ci.yml/badge.svg)
 
-Document-grounded question answering over fictional HR policies. Designed as a small Python application with an explicit retrieval layer, source citations, optional local generation, and reproducible tests.
+A FastAPI policy search and question-answering application with source-level evidence, evaluation and optional locally hosted generation. No real employee or employer documents are included.
 
-## Run
+## Problem and approach
+HR policy questions need traceable answers, not unsupported generated text. The default mode retrieves matching passages and exposes document names, page references and scores. Weak queries abstain. Optional semantic retrieval and local generation are separated from the deterministic baseline.
 
-Python 3.11+:
+## Application preview
 
-```bash
-python -m venv .venv
-# Activate the virtual environment first.
-python -m pip install -r requirements.txt
-uvicorn app:app
-```
+![Running application preview on fictional demonstration data](docs/dashboard.png)
 
-Open http://127.0.0.1:8000/docs for the interactive OpenAPI interface. Sample query: "How many days of annual leave accrue?"
-
-## Features
-
-- PDF, Markdown and text ingestion with overlapping chunks and page-level locations.
-- TF-IDF lexical search baseline, source excerpts and retrieval latency.
-- Document filters and a configurable number of retrieved passages.
-- Low-relevance fallback rather than inventing an answer.
-- Optional hybrid lexical/semantic retrieval using reciprocal rank fusion.
-- Optional locally hosted Ollama model for generated, citation-bearing answers.
-
-## Optional models
-
-The default mode is extractive: it returns relevant passages without a chat model or external API key. For optional semantic retrieval, install `requirements-semantic.txt` and set `SEMANTIC_MODEL` to a compatible local SentenceTransformer model (or a model identifier you have permission to download). For optional generation, run Ollama locally, obtain a compatible model and set `OLLAMA_MODEL` to its name before starting the server. The optional model integrations require separate validation.
-
-Set `POLICY_DIR` to a local directory of policy documents when appropriate. Never commit confidential or real employee information. Scanned PDFs require OCR before import.
+## Product capabilities
+- Browser interface: question entry, document filtering, source count, answer, passage score, page references and latency.
+- PDF/Markdown/text ingest with overlapping chunks.
+- TF-IDF lexical retrieval and optional hybrid semantic rank fusion.
+- Local Ollama generation adapter with syntactic citation validation.
+- Labeled retrieval benchmark: Recall@k, mean reciprocal rank and irrelevant-query abstention; inspect individual cases.
+- OpenAPI, health and document catalog endpoints.
 
 ## Architecture
-
-```text
-Documents -> ingestion + chunking -> lexical / optional hybrid retrieval
-                              -> extractive or optional local generator
-                              -> cited response + query latency -> FastAPI
+```mermaid
+flowchart LR
+ A[Policy documents] --> B[Page-aware chunks] --> C[TF-IDF / optional hybrid ranking]
+ Q[User question] --> C
+ C --> D[Evidence threshold]
+ D --> E[Passages / optional local model]
+ E --> F[Cited response]
+ C --> G[Labeled benchmark]
+ F --> H[Web UI / REST]
+ G --> H
 ```
 
-| Module | Responsibility |
-| --- | --- |
-| hr_assistant/documents.py | Ingestion and passage metadata |
-| hr_assistant/retrieval.py | Retrieval and score/rank calculation |
-| hr_assistant/service.py | Query orchestration and source metadata |
-| hr_assistant/generator.py | Optional local-generation adapter |
-| app.py | REST API, settings and lifecycle |
+## Run locally
+```bash
+pip install -r requirements.txt
+uvicorn app:app
+```
+Open http://127.0.0.1:8000 for the interface or /docs for OpenAPI. Try "How many days of annual leave accrue?"
 
-## Validation
+| Endpoint | Purpose |
+|---|---|
+| GET / | Browser interface |
+| GET /health | Service health |
+| GET /documents | Document catalog |
+| POST /ask | Question, optional document, source limit |
+| GET /evaluation | Built-in labeled retrieval benchmark |
 
+## Repository map
+| Path | Responsibility |
+|---|---|
+| hr_assistant/documents.py | PDF/text ingestion & chunk metadata |
+| hr_assistant/retrieval.py | Vectorization, ranking and relevance |
+| hr_assistant/service.py | Query orchestration and evidence |
+| hr_assistant/generator.py | Local optional generation |
+| hr_assistant/evaluation.py | Labeled benchmark and metrics |
+| web/index.html | Responsive browser client |
+| app.py | API and lifecycle |
+| tests/ | Deterministic tests |
+
+## Evaluation and validation
 ```bash
 python -m unittest discover -s tests -v
 ```
+Recall@k measures whether the expected document appears among k retrieved passages; MRR measures reciprocal position of first expected document; abstention rate measures no hits on negative questions. Seven fictional example queries constitute a small benchmark, not a production accuracy claim. Scores are ranking measures, not calibrated confidence.
 
-Tests include expected source selection for leave, recruitment and learning questions, irrelevant-query rejection, metadata filtering, chunking and API behavior. These are small deterministic checks, not evidence of production retrieval accuracy. The thresholds are illustrative and must be calibrated for a larger corpus.
-
-The sample corpus is entirely fictional. The service is a portfolio demonstration and does not provide HR or legal advice, make employment decisions, or enforce enterprise document authorization. It is designed for local use only. Generated citations are syntactically checked but are not proof of factual support.
+## Optional models and limitations
+Install requirements-semantic.txt and set SEMANTIC_MODEL to a compatible local model for hybrid retrieval. Start Ollama and set OLLAMA_MODEL for optional generation. These modes require separate validation. POLICY_DIR points to a local document directory; the benchmark is disabled for custom corpora. Scanned PDFs require OCR. Generated citation syntax is not proof of factual support. No enterprise access control, employment decisions or HR/legal advice; local portfolio use only.
