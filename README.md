@@ -1,8 +1,26 @@
 # HR Knowledge Assistant
 
+## Problem
+
+Employees need to trace policy answers to the right page. A fluent answer can still cite an irrelevant document.
+
+See the [system architecture](#architecture) for the main pipeline.
+
+## Citation ranking audit
+
+Supply a reference page and ranked page IDs per query. Reciprocal rank rewards earlier hits. An empty result counts as a miss. IDs are case sensitive.
+
+![Citation ranking audit running locally with fictional input](review/preview.png)
+
+Download the repository and open [review/index.html](review/index.html) locally. Expand **Edit input records**, change the example JSON and select **Apply changes**. Filter the table to export just the visible rows. This standalone tool processes up to 500 records in memory and has no live connection to the main application.
+
+Run `node review/analysis.test.cjs` from the repository root to check the calculations and input validation with Node.js 22.
+
+## Project overview
+
 **Ask questions about HR policy documents and get answers backed by citations to the exact document and page.**
 
-[![CI](https://github.com/MaitreyeeSharma/RagModel/actions/workflows/ci.yml/badge.svg)](https://github.com/MaitreyeeSharma/RagModel/actions/workflows/ci.yml)
+[![CI](https://github.com/MaitreyeeSharma/HR-Knowledge-Assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/MaitreyeeSharma/HR-Knowledge-Assistant/actions/workflows/ci.yml)
 ![Python 3.11 | 3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![Checked with mypy](https://img.shields.io/badge/mypy-strict-2a6db2)](https://mypy-lang.org/)
@@ -95,7 +113,7 @@ flowchart LR
 ### Installation
 
 ```bash
-git clone https://github.com/MaitreyeeSharma/RagModel.git
+git clone https://github.com/MaitreyeeSharma/HR-Knowledge-Assistant.git
 cd RagModel
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
